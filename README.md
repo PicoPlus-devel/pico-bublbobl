@@ -261,6 +261,7 @@ hosttest/build.sh
 ## Credits and licence
 
 - pico-bublbobl, and the [pico_shared](https://github.com/PicoPlus-devel/pico_shared) framework it is built on: [Frank Hoedemakers](https://github.com/fhoedemakers), who also maintains the sister projects listed at the top of this README.
+- Tokio on the RP2350: Liu Szuping ([szuping](https://github.com/szuping)) ported Tokio to the RP2350 first and shared his port, pico_tokio, with me. His development notes, among them his investigation of the bombs that did not work, were a reference for this emulator, which was written separately.
 - bublbobl driver: the MAME project, by Chris Moore and Nicola Salmoria. Taito 68705 interface: David Haywood and Vas Crabb. Z80 CPU core: Juergen Buchmueller and Andrei I. Holub. 6800 family core (the MC6801U4): Aaron Giles. 6805 family core (the MC68705P5): Aaron Giles and Vas Crabb. The SSG of the YM2203: Aaron Giles's ymfm, by way of pico-1943. These parts are under the BSD-3-Clause licence.
 - YM2203 FM emulation: MAME's `fm.cpp` (MAME 0.229), by Jarek Burczynski and Tatsuyuki Satoh, by way of pico-robocop2, pico-robocop and pico-1943; GPL-2.0-or-later.
 - YM3526 emulation: emu8950, by Mitsutaka Okazaki, with the fast rendering for the RP2040 and RP2350 by Graham Sanderson; MIT licence. By way of pico-robocop and pico-doom.
