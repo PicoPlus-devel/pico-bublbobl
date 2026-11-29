@@ -113,6 +113,8 @@ add_executable(${projectname}
     ${BB_CORE_SRC}
     DefaultSS444.c
     DefaultSS555.c
+    carousel_art.c
+    pico_shared/carousel.cpp
 )
 
 # The YM3526: emu8950 made at the chip's own rate (the sound board steps it

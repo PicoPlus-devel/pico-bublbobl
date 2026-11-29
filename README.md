@@ -36,7 +36,7 @@ The emulator can also be started from [pico-bootLoader](https://github.com/PicoP
 1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-bublbobl/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
 2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/BUBLBOBL` and `/roms/arcade/TOKIO` the first time it starts with the card inserted, and shows which files are missing.
 3. **Copy the ROM sets.** Copy MAME's `bublbobl.zip` into `/roms/arcade/BUBLBOBL` and `tokio.zip` into `/roms/arcade/TOKIO`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two games is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised.
-4. **Play.** Insert the card and power on the board. With both games on the card, a menu chooses one; the game played last is preselected. Loading takes about a second. Press **SELECT** to insert a coin and **START** to start a game.
+4. **Play.** Insert the card and power on the board. With both games on the card, a carousel shows the title screen of each with its name and version to the right of it, the selected game in colour: **UP** and **DOWN** select one, **A** or **START** starts it. The game played last is preselected and starts by itself after ten seconds. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it. Loading takes about a second. Press **SELECT** to insert a coin and **START** to start a game.
 
 ***
 
@@ -244,7 +244,7 @@ Generated files are checked in, so the build does not need Python. `bublbobl/cpu
 tools/z80gen.py bublbobl/cpu/z80.lst bublbobl/cpu/z80_ops.h
 ```
 
-The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Bubble Bobble's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `bublbobl/bb_sets.c`.
+The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Bubble Bobble's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. The pictures of the game carousel (`carousel_art.c`) are made from each game's title screen by `tools/carousel_frames.sh` with pico_shared's `tools/mkcarousel.py`, also from your own ROM sets. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `bublbobl/bb_sets.c`.
 
 ### Host test harness
 

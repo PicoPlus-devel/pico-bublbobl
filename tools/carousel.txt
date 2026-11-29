@@ -1,0 +1,7 @@
+# The pictures of the game carousel, one line per set in the order of
+# bb_sets (bublbobl/bb.h): the title screen of each game, from the frames
+# tools/carousel_frames.sh takes. The frame is the picture alone (--view): Bubble Bobble 256x224 as it is, Tokio 224x256 upright.
+#
+# name     frame                        x0  y0   x1   y1  [vertical]
+bublbobl   bublbobl/view_00120.ppm       0   0  256  224
+tokio      tokio/view_00060.ppm          0   0  224  256  vertical
