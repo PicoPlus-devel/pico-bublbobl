@@ -15,7 +15,7 @@ An emulator of the arcade games Bubble Bobble and Tokio (Taito, 1986), for RP235
 
 ## v0.1
 
-- First release: *Bubble Bobble* and *Tokio*, from MAME's ROM sets, with music and sound effects. With both games on the SD card, a menu at the start chooses one.
+- First release: *Bubble Bobble* and *Tokio*, from MAME's ROM sets, with music and sound effects. With both games on the SD card, a carousel at the start shows them, with the title screen of each game; in pico-bootLoader's attract mode it moves to the game that is about to start.
 - Two players, each with a controller.
 - *Tokio* is shown upright, or full screen for a monitor turned on its side with the *Tate mode* setting.
 - The DIP switches can be changed in the settings menu. Saving a change restarts the game.
