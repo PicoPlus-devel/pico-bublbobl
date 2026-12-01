@@ -32,7 +32,7 @@ EMU8950=(
 COMMON=(
   $OPT -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
   -D_DEFAULT_SOURCE ${DEFS:-} "${EMU8950[@]}"
-  -I bublbobl -I bublbobl/emu8950 -I third_party/miniz
+  -I bublbobl -I bublbobl/emu8950 -I third_party/miniz -I pico_shared
   -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_DEFLATE_APIS
   -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES
 )
@@ -49,6 +49,8 @@ C_SRC=(
   bublbobl/bb_sound.c
   bublbobl/bb_input.c
   bublbobl/romload.c
+  bublbobl/bb_flash.c
+  pico_shared/flashstore_core.c
   bublbobl/cpu/z80.c
   bublbobl/cpu/m6805.c
   bublbobl/ym2203.c

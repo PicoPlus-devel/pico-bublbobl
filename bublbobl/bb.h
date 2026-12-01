@@ -34,6 +34,8 @@
 
 #include <stdint.h>
 
+#include "flashstore_core.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -205,6 +207,34 @@ typedef enum
  * the files found; all of the variant's on success. */
 bb_files_t bb_load(bb_set_id_t set, int v, const bb_io_t *io, const char *dir, void *(*alloc)(uint32_t),
                    void (*free_fn)(void *), const uint8_t **parts, uint32_t *part_sizes);
+
+/* --- The flash store (boards without PSRAM; pico_shared's flashstore_core.h)
+ * Finds the files in `want` as bb_probe does and notes in locs where each is,
+ * so that the store can stream them again without a scan of the folders.
+ * Returns the mask of the wanted files found. */
+bb_files_t bb_locate(bb_set_id_t set, bb_files_t want, const bb_io_t *io, const char *dir, fs_locs_t *locs);
+
+/* Each part's size in the flash store for the variant (0: none there). */
+void bb_part_sizes(bb_set_id_t set, int v, uint32_t *sizes);
+
+/* A window of a part, ofs..ofs+size-1, built in buf from the files
+ * bb_locate found (rd reads them): the same bytes as bb_load makes.
+ * Returns 1 when done. */
+int bb_load_window(bb_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf);
+
+/* The store's description of a version (bb_flash.c): its parts, and how to
+ * build them, from dir through io. ctx must stay while s is used. */
+typedef struct
+{
+    bb_set_id_t set;
+    int variant;
+    const bb_io_t *io;
+    const char *dir;
+    fs_reader_t rd;
+} bb_flash_ctx_t;
+void bb_flash_set(fs_set_t *s, bb_flash_ctx_t *ctx, bb_set_id_t set, int v, const bb_io_t *io,
+                  const char *dir);
 
 /* Once: the canvas format and the sound's sample rate. */
 void bb_init(bb_fmt_t fmt, int samplerate);

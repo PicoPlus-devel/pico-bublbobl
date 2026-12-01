@@ -158,3 +158,87 @@ out:
             free_fn(out[p]);
     return got;
 }
+
+/* ---------------------------------------------------------------------------
+ * A window of a part at a time (the flash store, pico_shared's
+ * flashstore_core.h), the same bytes as bb_load's: the regions are zero where
+ * no file is; tile t (32 bytes) comes from bytes 16t..16t+15 of each half of
+ * the graphics region, put after the window as [first half][second half] for
+ * convert_tiles.
+ * ------------------------------------------------------------------------ */
+void bb_part_sizes(bb_set_id_t set, int v, uint32_t *sizes)
+{
+    (void)v;
+    const bb_set_info_t *s = &bb_sets[set];
+    for (int p = 0; p < BB_P_COUNT; p++)
+        sizes[p] = 0;
+    sizes[BB_P_MAIN] = s->region_size[BB_R_MAIN];
+    sizes[BB_P_SUB] = s->region_size[BB_R_SUB];
+    sizes[BB_P_SOUND] = s->region_size[BB_R_SOUND];
+    sizes[BB_P_MCU] = s->region_size[BB_R_MCU];
+    sizes[BB_P_TILES] = s->region_size[BB_R_GFX];
+    sizes[BB_P_PROM] = s->region_size[BB_R_PROM];
+}
+
+typedef struct
+{
+    const bb_set_info_t *s;
+    bb_files_t want;
+} files_ctx_t;
+
+/* file i: its region (the key), in one run from its offset */
+static int file_runs(void *ctx, int i, uint32_t *size, uint32_t *crc, fs_run_t *runs)
+{
+    const files_ctx_t *c = (const files_ctx_t *)ctx;
+    if (!(c->want >> i & 1))
+        return 0;
+    const bb_romfile_t *f = &c->s->files[i];
+    *size = f->size;
+    *crc = f->crc;
+    runs[0] = (fs_run_t){f->region, 0, f->size, f->offset};
+    return 1;
+}
+
+int bb_load_window(bb_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf)
+{
+    (void)extra;
+    const bb_set_info_t *s = &bb_sets[set];
+    uint32_t sizes[BB_P_COUNT];
+    bb_part_sizes(set, v, sizes);
+    if (part < 0 || part >= BB_P_COUNT || !size || ofs + size > sizes[part])
+        return 0;
+    static const uint8_t region_of[BB_P_COUNT] = {
+        [BB_P_MAIN] = BB_R_MAIN, [BB_P_SUB] = BB_R_SUB, [BB_P_SOUND] = BB_R_SOUND,
+        [BB_P_MCU] = BB_R_MCU,   [BB_P_TILES] = BB_R_GFX, [BB_P_PROM] = BB_R_PROM,
+    };
+    fs_window_t w;
+    memset(&w, 0, sizeof(w));
+    uint8_t *raw = NULL;
+    if (part == BB_P_TILES)
+    {
+        if ((ofs | size) & 31)
+            return 0;
+        const uint32_t half = s->region_size[BB_R_GFX] / 2, n = size / 2;
+        raw = buf + size;
+        memset(raw, 0, size); /* the empty parts: pen 15 once inverted */
+        w.want[0] = (fs_want_t){BB_R_GFX, ofs / 2, ofs / 2 + n, raw, 1, 0};
+        w.want[1] = (fs_want_t){BB_R_GFX, half + ofs / 2, half + ofs / 2 + n, raw + n, 1, 0};
+        w.nwant = 2;
+    }
+    else
+    {
+        memset(buf, 0, size); /* MAME's regions are 00 where no file is loaded */
+        w.want[0] = (fs_want_t){region_of[part], ofs, ofs + size, buf, 1, 0};
+        w.nwant = 1;
+    }
+    files_ctx_t c = {s, bb_variant_files(set, v)};
+    w.file = file_runs;
+    w.ctx = &c;
+    w.nfiles = s->nfiles;
+    if (!fs_window_fill(&w, rd, locs, st))
+        return 0;
+    if (raw)
+        convert_tiles(raw, size, (uint32_t *)buf);
+    return 1;
+}
