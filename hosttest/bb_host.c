@@ -25,6 +25,9 @@
  *                  CPU's latch to the sound CPU, one every 300 frames (the
  *                  game's own still go too)
  *   --dsw0 N, --dsw1 N  the DIP switches instead of the set's defaults
+ *   --store        run from a copy made by the flash store (pico_shared's
+ *                  flashstore_core.c), each part compared with the loader's;
+ *                  --window N: its window (default: the board's smallest)
  *   --hash FILE    write, per frame, a CRC32 of the RAM, for comparing two
  *                  builds of the core
  *   --video FILE   every frame, as raw RGB24 (320x240), for
@@ -72,6 +75,7 @@
 #include <time.h>
 
 #include "bb.h"
+#include "flashstore_host.h" /* --store */
 #if BB_Z80_COUNT
 #include "bb_internal.h"
 void bb_mcu_counts(uint32_t *insns, uint32_t *skipped, uint32_t *timer_events);
@@ -314,6 +318,8 @@ int main(int argc, char **argv)
     uint32_t key_mask[MAX_KEYS], hold_bits = 0;
     int hold_from = -1, hold_to = -1;
     const char *wav_path = NULL, *hash_path = NULL, *video_path = NULL;
+    int use_store = 0;          /* --store */
+    uint32_t store_window = 0; /* --window */
     for (; a < argc; a++)
     {
         if (!strcmp(argv[a], "--view") && a + 1 < argc)
@@ -346,6 +352,12 @@ int main(int argc, char **argv)
             video_path = argv[++a];
         else if (!strcmp(argv[a], "--hash") && a + 1 < argc)
             hash_path = argv[++a];
+        else if (!strcmp(argv[a], "--store"))
+            use_store = 1;
+        else if (!strcmp(argv[a], "--window") && a + 1 < argc)
+            store_window = (uint32_t)atoi(argv[++a]);
+        else if (!strcmp(argv[a], "--slots") && a + 1 < argc)
+            fs_host_slots = atoi(argv[++a]);
         else if (!strcmp(argv[a], "--coin") && a + 1 < argc)
             coin_at = atoi(argv[++a]);
         else if (!strcmp(argv[a], "--start") && a + 1 < argc)
@@ -428,6 +440,25 @@ int main(int argc, char **argv)
         return 2;
     }
     const double t_load = now_s() - t0;
+    if (use_store)
+    {
+        /* the same version copied by the flash store into a flash of its own,
+         * compared with the loader's parts, and run from there: the board
+         * without PSRAM */
+        static fs_set_t fset;
+        static bb_flash_ctx_t fctx;
+        bb_flash_set(&fset, &fctx, (bb_set_id_t)set, variant, &io, dir);
+        const uint8_t *sparts[FS_MAX_PARTS];
+        uint32_t ssizes[FS_MAX_PARTS];
+        if (fs_host_copy(&fset, store_window, parts, part_sizes, sparts, ssizes))
+            return 2;
+        for (int p = 0; p < BB_P_COUNT; p++)
+            if (ssizes[p]) /* else the loader's: the game's RAM, not in the store */
+            {
+                parts[p] = sparts[p];
+                part_sizes[p] = ssizes[p];
+            }
+    }
     bb_init(BB_FMT_RGB555, SAMPLERATE);
     if (!bb_start((bb_set_id_t)set, variant, parts, part_sizes, fast_alloc, host_alloc))
     {
