@@ -17,6 +17,7 @@ An emulator of the arcade games Bubble Bobble and Tokio (Taito, 1986), for RP235
 
 - **Adafruit Fruit Jam Touch Deck.** The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-bublbobl#fruit-jam-touch-deck) in the readme.
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+- **Button layout.** A NES controller now blows bubbles (Tokio: shoots) with B and jumps (Tokio: drops a bomb) with A. Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, blows bubbles with the bottom button and jumps with the right one. SNES blows bubbles with Y and jumps with B. Rapid fire follows the bubble button and is now called *Rapid Fire on B*.
 
 ## v0.1
 

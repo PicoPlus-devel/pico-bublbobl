@@ -56,11 +56,11 @@
  *
  * shows the frames in a window, plays the sound and reads the keyboard, in
  * real time. --scale N sizes the window, --mute leaves the sound out. The
- * keys are those of a USB keyboard on the board (bb_input.c): arrows
- * joystick, X and V button 1, Z and C button 2, A coin (when released), S
- * start; also MAME's 5 coin, 1 start, 2 two player start. Space pauses, N
- * steps a frame while paused, Tab (held) fast-forwards, F12 dumps the frame,
- * Esc quits.
+ * keys are those of a USB keyboard on the board (bb_input.c, a keyboard plays
+ * as a NES pad): arrows joystick, Z or V button 1 (bubble), X or C button 2
+ * (jump), A coin (when released), S start; also MAME's 5 coin, 1 start, 2 two
+ * player start. Space pauses, N steps a frame while paused, Tab (held)
+ * fast-forwards, F12 dumps the frame, Esc quits.
  *
  * From pico-robocop2's r2_host.c.
  */
@@ -512,7 +512,7 @@ int main(int argc, char **argv)
     for (int f = 0; f < frames && !quit; f++)
     {
         int settings = 0, fps = 0;
-        uint32_t in = bb_pads_map(&pads, pad, 0, 0, &settings, &fps);
+        uint32_t in = bb_pads_map(&pads, pad, 0, bb_pads_roles(pad, 0), 0, 0, &settings, &fps);
         if (settings || f == reset_at)
         {
             printf("frame %d: reset\n", f);
