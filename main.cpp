@@ -96,8 +96,8 @@ static uint16_t __attribute__((aligned(4))) bandBuf[DRAW_BAND * (BB_W > BB_H ? B
 #define SAVEDIR GAMESAVEDIR "/BUBLBOBL" // the game chosen last and the DIP switches
 #define LASTSET_FILE SAVEDIR "/LASTSET.TXT"
 
-// The menu of sets starts the one selected after this long without input.
-#define CHOOSER_TIMEOUT_FRAMES (10 * 60)
+// The carousel never starts a game by itself (0).
+#define CHOOSER_TIMEOUT_FRAMES 0
 
 // 1: print the time spent per part of a frame over the serial console every
 // 5 seconds. For measuring a board.
