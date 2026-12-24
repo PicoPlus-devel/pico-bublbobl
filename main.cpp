@@ -51,6 +51,8 @@ FRENS_ATTRACT_DIRS("/roms/arcade/BUBLBOBL|/roms/arcade/TOKIO");
 #include "carousel.h"
 #include "carousel_art.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
+#include "pwm_audio.h"
 #include "menu.h"
 #include "menu_settings.h"
 #include "nespad.h"
@@ -1261,6 +1263,21 @@ static inline bool extAudio()
 static const int16_t *hdmiSrc = nullptr; // the frame's sound being pushed, from hdmiPos on
 static int hdmiPos = 0;
 
+// The queue's level in samples, and the level it is topped up to. On a board whose sound
+// goes only to the PWM output (the PicoPocket handhelds: an SPI LCD without an I2S DAC),
+// hstx_di_queue_get_level() is always 0, so every top-up would add HDMI_DRY_CUSHION of
+// silence and drown the sound in it. There the PWM ring's own level stands in for it, with
+// a target above half the ring, where the PWM output starts to play, and below three
+// quarters, above which it drops samples. The longest stretch without a top-up (15 ms, 662
+// samples) leaves it above a quarter, below which it repeats them.
+#if FRENS_LCD && !EXT_AUDIO_IS_ENABLED && PWM_AUDIO_IS_ENABLED
+#define HDMI_LEVEL_TARGET ((int)PWM_AUDIO_RING_FRAMES * 5 / 8) // 1280 samples, 29 ms
+static inline int hdmiQueued() { return (int)pwm_audio_queued_frames(); }
+#else
+#define HDMI_LEVEL_TARGET HDMI_TARGET
+static inline int hdmiQueued() { return (int)hstx_di_queue_get_level() * 4; }
+#endif
+
 static void __not_in_flash_func(pushHdmi)(const int16_t *buf, int n)
 {
     const bool mute = !settings.flags.audioEnabled;
@@ -1294,15 +1311,15 @@ static void __not_in_flash_func(pushHdmiDue)()
     if (lvl > diLevelMax)
         diLevelMax = lvl;
 #endif
-    if (hstx_di_queue_get_level() == 0)
+    if (hdmiQueued() == 0)
     {
         for (int i = 0; i < HDMI_DRY_CUSHION; i++)
             hstx_push_audio_sample(0, 0);
     }
     for (;;)
     {
-        const int level = (int)hstx_di_queue_get_level() * 4;
-        if (level >= HDMI_TARGET)
+        const int level = hdmiQueued();
+        if (level >= HDMI_LEVEL_TARGET)
             return;
         if (!hdmiSrc)
         {
@@ -1311,7 +1328,7 @@ static void __not_in_flash_func(pushHdmiDue)()
             if (!hdmiSrc)
                 return;
         }
-        int n = HDMI_TARGET - level;
+        int n = HDMI_LEVEL_TARGET - level;
         if (n > SAMPLES_PER_FRAME - hdmiPos)
             n = SAMPLES_PER_FRAME - hdmiPos;
         pushHdmi(hdmiSrc + 2 * hdmiPos, n);
@@ -1976,6 +1993,9 @@ static void readPads(uint16_t wii, uint32_t *p1, uint32_t *p2, uint32_t *g1, uin
 #if NES_PIN_CLK_1 != -1
     add(b, gb, nespadGameBits(nespad_states_ext[1], nespad_padtype[1]), nespad_padtype[1] == NESPAD_TYPE_SNES);
 #endif
+    // The handheld's own buttons (HW_CONFIG 20, FRENS_GPIO_GAMEPAD): player 1, with two face
+    // buttons, as a NES pad. 0 on a board without them.
+    add(a, ga, io::readGpioGamePad(), false);
     uint32_t w = 0;
     if (wii & (1u << 0)) w |= B::A;
     if (wii & (1u << 1)) w |= B::B;
