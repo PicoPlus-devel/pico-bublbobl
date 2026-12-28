@@ -40,7 +40,7 @@ The emulator can also be started from [pico-bootLoader](https://github.com/PicoP
 1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-bublbobl/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
 2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/BUBLBOBL` and `/roms/arcade/TOKIO` the first time it starts with the card inserted, and shows which files are missing.
 3. **Copy the ROM sets.** Copy MAME's `bublbobl.zip` into `/roms/arcade/BUBLBOBL` and `tokio.zip` into `/roms/arcade/TOKIO`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two games is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the sets from a Windows computer.
-4. **Play.** Insert the card and power on the board. With both games on the card, a carousel shows the title screen of each with its name and version to the right of it, the selected game in colour: **UP** and **DOWN** select one, **A** or **START** starts it. The game played last is preselected; the carousel waits until a game is chosen. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it. Loading takes about a second. Press **SELECT** to insert a coin and **START** to start a game.
+4. **Play.** Insert the card and power on the board. With both games on the card, a carousel shows the title screen of each with its name and version to the right of it, the selected game in colour: **UP** and **DOWN** select one, **A** or **START** starts it, and **SELECT** opens the settings menu. The bottom line shows the buttons with the names they have on the connected controller, such as O on a DualShock 4. The game played last is preselected; the carousel waits until a game is chosen. When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it. Loading takes about a second. Press **SELECT** to insert a coin and **START** to start a game.
 
 ***
 
@@ -111,7 +111,7 @@ By default, zips that are not in the zip folder are downloaded from [ArcadeROMsD
 
 updateAll is maintained in [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), whose SD-card archive carries it as well. The same installer is also available there as a Python script, `updateAll.py`, for Linux and macOS, and as a PowerShell script, `updateAll.ps1`. The [updateAll README](https://github.com/PicoPlus-devel/pico-bootLoader/blob/main/updateAll/README.md) describes all three and their options.
 
-When no version of either game is complete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
+When no version of either game is complete, the board shows a screen that names the missing files. **SELECT** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
 
 ***
 
@@ -211,11 +211,22 @@ There are no save files: the games have no save states, and high scores are not 
 
 ***
 
+## Graphical menu
+
+<img src="docs/screenshots/menu.png" alt="The splash screen, the game list, the settings over a running game and the list in the Light theme">
+
+- The game list, the settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game list then opens as a circle from the firework. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the game list or the settings. It is off by default.
+- **System info** in the settings menu shows the version, the board the program was built for, a QR code that links to this repository, and the available space and size of the SD card, the flash memory and PSRAM.
+
+***
+
 ## USB drive mode
 
 The SD card can be handed to a computer as an ordinary USB mass storage device, so the ROM sets can be copied onto it without moving the card to a card reader.
 
-Press **SELECT + START** to open the settings menu, select **USB drive mode**, and connect the board's USB port to a computer. The card is unmounted and appears on the computer as a removable drive. Copy or delete files, then eject the drive on the computer: the card is remounted and the game resumes.
+Open the settings menu (**SELECT** in the carousel, **SELECT + START** during a game), select **USB drive mode**, and connect the board's USB port to a computer. The card is unmounted and appears on the computer as a removable drive. Copy or delete files, then eject the drive on the computer: the card is remounted and the game resumes.
 
 **B** also leaves the screen. If no computer has claimed the drive within twenty seconds, it closes by itself. The entry is also available on the screen that reports missing game data; after leaving the menu from that screen, the board restarts and looks for the sets again.
 
@@ -262,7 +273,7 @@ The two layout columns name the buttons as on a SNES controller. On an Xbox pad,
 
 A coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. Each controller's SELECT feeds its own coin slot. While START is held, A switches the frame rate display (in the top left corner of the screen) on or off. Button 1, the bubble (Tokio: the shot), has a rapid fire setting, *Rapid Fire on B*, named after the NES controller's button.
 
-**SELECT + START** opens the settings menu while the game keeps its state. It offers the screen mode (with or without scanlines) and the scanline type, *Tate mode* (Tokio only), the frame rate display, audio on/off, the button layout, rapid fire on B, the external audio output on boards that have one, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the NeoPixel VU meter on the Fruit Jam, *Reset Game*, *Quit game* (back to the menu that chooses a game, when both are on the card), the controller test screen, [USB drive mode](#usb-drive-mode), BOOTSEL mode, the overscan fix for the menus and the [DIP switches](#dip-switches) of the game. When started from pico-bootLoader, it also offers *Return to boot loader*. Changes are only applied when **SAVE** is selected.
+**SELECT + START** opens the settings menu while the game keeps its state; in the carousel, **SELECT** alone does. It offers the screen mode (with or without scanlines) and the scanline type, *Tate mode* (Tokio only), the frame rate display, audio on/off, the button layout, rapid fire on B, the external audio output on boards that have one, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the NeoPixel VU meter on the Fruit Jam, *Reset Game*, *Quit game* (back to the menu that chooses a game, when both are on the card), the controller test screen, [USB drive mode](#usb-drive-mode), BOOTSEL mode, the [theme, startup tune and button clicks](#graphical-menu) of the menu, *System info*, the overscan fix for the menus and the [DIP switches](#dip-switches) of the game. When started from pico-bootLoader, it also offers *Return to boot loader*. Changes are only applied when **SAVE** is selected.
 
 ### Tate mode
 
@@ -270,7 +281,7 @@ Tokio's monitor was turned on its side. With *Tate mode* off, the picture is sho
 
 ### DIP switches
 
-While a game is running, the settings menu also lists its DIP switches. Saving a changed switch restarts the game. **DEFAULT** selects MAME's defaults. The choices are kept per game and version, in `/SAVES/BUBLBOBL` on the SD card.
+While a game is running, the settings menu also lists its DIP switches, under a heading of their own. Saving a changed switch restarts the game. **DEFAULT** selects MAME's defaults. The choices are kept per game and version, in `/SAVES/BUBLBOBL` on the SD card.
 
 Bubble Bobble:
 
@@ -322,7 +333,7 @@ Generated files are checked in, so the build does not need Python. `bublbobl/cpu
 tools/z80gen.py bublbobl/cpu/z80.lst bublbobl/cpu/z80_ops.h
 ```
 
-The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Bubble Bobble's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. The pictures of the game carousel (`carousel_art.c`) are made from each game's title screen by `tools/carousel_frames.sh` with pico_shared's `tools/mkcarousel.py`, also from your own ROM sets. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `bublbobl/bb_sets.c`.
+The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Bubble Bobble's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. The pictures of the game carousel (`carousel_art.c`) are made from each game's title screen by `tools/carousel_frames.sh` with pico_shared's `tools/mkcarousel.py`, also from your own ROM sets. The picture of the splash screen (`splash_picture.h`) is made from `assets/SplashPicture.png` with pico_shared's `tools/mkpicture8.py`; its cabinet shows the picture of Bubble Bobble from the carousel. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `bublbobl/bb_sets.c`.
 
 ### Host test harness
 
