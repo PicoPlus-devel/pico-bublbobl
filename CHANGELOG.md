@@ -25,6 +25,7 @@ An emulator of the arcade games Bubble Bobble and Tokio (Taito, 1986), for RP235
 - **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 - **Loading.** While a game is read from the SD card, its title and a progress bar are shown; until now the game list stood still. The screens shown while the games are looked for or copied into flash have a new look.
 - **PicoPocket.** The controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
+- **SD card.** When the board was reset while it read the SD card, the card was sometimes not found until the next reset.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-bublbobl#graphical-menu).
 
