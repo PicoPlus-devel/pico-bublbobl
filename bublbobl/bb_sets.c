@@ -86,7 +86,7 @@ static const bb_romfile_t files_tokio[] = {
     {"a71-25.ic41", 0x2d0f8545, 0x0100, BB_R_PROM, 0x00000, 0},
 }; /* 30 files */
 
-#define DIP_HELP(text) text ". Saving restarts game"
+#define DIP_HELP(text) text ". Restarts the game"
 #define DIP(label, text, port, mask, names, values) {label, DIP_HELP(text), port, mask, N(values), names, values}
 
 static const char *const coin_names[] = {"2 coins, 1 credit", "1 coin, 1 credit", "2 coins, 3 credits", "1 coin, 2 credits"};
