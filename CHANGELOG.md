@@ -1,6 +1,6 @@
 # pico-bublbobl
 
-**v0.3** adds a graphical menu, with a new look for the game list, settings that open over the running game, three color themes and a splash screen with a tune.
+**v1.0** adds a graphical menu, with a new look for the game list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 An emulator of the arcade games Bubble Bobble and Tokio (Taito, 1986), for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -15,7 +15,7 @@ An emulator of the arcade games Bubble Bobble and Tokio (Taito, 1986), for RP235
 
 # Changelog
 
-## v0.3
+## v1.0
 
 <img src="https://github.com/PicoPlus-devel/pico-bublbobl/raw/main/docs/screenshots/menu.png" alt="The splash screen, the game list, the settings over a running game and the list with another game selected">
 
